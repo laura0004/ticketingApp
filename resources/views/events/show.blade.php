@@ -1,10 +1,8 @@
 <x-app-layout>
     <div class="max-w-7xl mx-auto py-8 px-6">
-        <!-- Event Header -->
         <div class="card bg-base-100 shadow-xl mb-8">
             <div class="card-body">
                 <div class="flex flex-col lg:flex-row gap-8">
-                    <!-- Event Image -->
                     <div class="lg:w-1/2">
                         @php
                             // Safe image URL handling
@@ -21,7 +19,6 @@
                              class="w-full h-96 object-cover rounded-lg shadow-md">
                     </div>
 
-                    <!-- Event Details -->
                     <div class="lg:w-1/2">
                         <h1 class="text-4xl font-bold mb-4">{{ $event->judul ?? $event->nama }}</h1>
 
@@ -56,7 +53,6 @@
                             </div>
                         </div>
 
-                        <!-- Description -->
                         @if ($event->deskripsi)
                             <div class="prose max-w-none mb-6">
                                 <h3 class="text-lg font-semibold mb-2">Deskripsi Event</h3>
@@ -68,9 +64,8 @@
             </div>
         </div>
 
-        <!-- Ticket Options -->
         @if ($event->tikets && $event->tikets->count() > 0)
-            <div class="card bg-base-100 shadow-xl">
+            <div class="card bg-base-100 shadow-xl mb-8">
                 <div class="card-body">
                     <h2 class="card-title text-2xl mb-6">Pilih Tiket</h2>
 
@@ -111,7 +106,7 @@
                 </div>
             </div>
         @else
-            <div class="card bg-base-100 shadow-xl">
+            <div class="card bg-base-100 shadow-xl mb-8">
                 <div class="card-body text-center">
                     <h3 class="text-xl font-semibold mb-2">Tiket Tidak Tersedia</h3>
                     <p class="text-gray-600">Belum ada tiket yang tersedia untuk event ini.</p>
@@ -119,13 +114,50 @@
             </div>
         @endif
 
-        <!-- Back Button -->
+        <div class="mt-12 bg-base-100 p-6 rounded-xl shadow-xl border border-base-200">
+            <h2 class="text-2xl font-bold mb-6">Event Terkait</h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                @forelse($relatedEvents as $related)
+                    <div class="card bg-base-200 shadow-md hover:shadow-lg transition-shadow rounded-lg overflow-hidden">
+                        <figure class="h-40 w-full overflow-hidden">
+                            @php
+                                if ($related->gambar && filter_var($related->gambar, FILTER_VALIDATE_URL)) {
+                                    $relatedImg = $related->gambar;
+                                } else {
+                                    $relatedName = (!empty($related->gambar) && file_exists(public_path('storage/' . $related->gambar))) ? $related->gambar : 'konser.jpg';
+                                    $relatedImg = asset('storage/' . $relatedName);
+                                }
+                            @endphp
+                            <img src="{{ $relatedImg }}" alt="{{ $related->judul }}" class="w-full h-full object-cover">
+                        </figure>
+                        <div class="card-body p-4 justify-between">
+                            <div>
+                                <h3 class="font-bold text-md line-clamp-1 mb-1">{{ $related->judul }}</h3>
+                                <p class="text-xs text-gray-500 mb-2">{{ $related->lokasi }}</p>
+                                <p class="text-xs text-primary font-semibold">
+                                    {{ \Carbon\Carbon::parse($related->tanggal_waktu)->locale('id')->translatedFormat('d M Y') }}
+                                </p>
+                            </div>
+                            <div class="card-actions mt-4">
+                                <a href="{{ route('events.show', $related->id) }}" class="btn btn-primary btn-sm btn-block text-xs">Lihat Detail</a>
+                            </div>
+                        </div>
+                    </div>
+                @empty
+                    <div class="col-span-4 text-center py-6 text-gray-500">
+                        Tidak ada event terkait dengan kategori yang sama saat ini.
+                    </div>
+                @endforelse
+            </div>
+        </div>
+
         <div class="mt-8">
-            <a href="{{ route('home') }}" class="btn btn-outline btn-wide">
+            <a href="{{ route('admin.events.index') }}" class="btn btn-outline btn-wide">
                 <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
                 </svg>
-                Kembali ke Beranda
+                Kembali ke Manajemen Event
             </a>
         </div>
     </div>

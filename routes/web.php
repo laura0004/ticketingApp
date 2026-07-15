@@ -7,20 +7,34 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 
-
+// Halaman Utama Publik
 Route::get('/', [HomeController::class, 'index'])->name('home');
 
-// Event routes
+// Detail Event untuk Publik
 Route::get('/events/{event}', [EventController::class, 'show'])->name('events.show');
 
+// Halaman Dashboard User Terverifikasi
 Route::get('/dashboard', [DashboardController::class, 'index'])->middleware(['auth', 'verified'])->name('dashboard');
 
-// Category routes (admin)
-Route::prefix('admin')->name('categories.')->middleware(['auth', 'verified'])->group(function () {
-    Route::get('/categories', [DashboardController::class, 'index'])->name('index');
-    Route::post('/categories', [CategoryController::class, 'store'])->name('store');
-    Route::put('/categories/{id}', [CategoryController::class, 'update'])->name('update');
-    Route::delete('/categories/{id}', [CategoryController::class, 'destroy'])->name('destroy');
+Route::prefix('admin')->middleware(['auth'])->group(function () {
+    
+    // Manajemen Event untuk Admin
+    Route::name('admin.events.')->group(function () {
+        Route::get('/events', [EventController::class, 'index'])->name('index');
+        Route::get('/events/create', [EventController::class, 'create'])->name('create');
+        Route::post('/events', [EventController::class, 'store'])->name('store');
+        Route::get('/events/{event}/edit', [EventController::class, 'edit'])->name('edit');
+        Route::put('/events/{event}', [EventController::class, 'update'])->name('update');
+        Route::delete('/events/{event}', [EventController::class, 'destroy'])->name('destroy');
+    });
+
+    // Manajemen Kategori untuk Admin
+    Route::name('categories.')->group(function () {
+        Route::get('/categories', [DashboardController::class, 'index'])->name('index');
+        Route::post('/categories', [CategoryController::class, 'store'])->name('store');
+        Route::put('/categories/{id}', [CategoryController::class, 'update'])->name('update');
+        Route::delete('/categories/{id}', [CategoryController::class, 'destroy'])->name('destroy');
+    });
 });
 
 Route::middleware('auth')->group(function () {
